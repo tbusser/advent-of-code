@@ -2,16 +2,26 @@ import globals from 'globals';
 import pluginJs from '@eslint/js';
 import tseslint from 'typescript-eslint';
 import stylistic from '@stylistic/eslint-plugin';
+import { defineConfig, globalIgnores } from 'eslint/config';
 
 /* ========================================================================== */
 
-/** @type {import('eslint').Linter.Config[]} */
-export default [
-	{ files: ['**/*.{js,mjs,cjs,ts}'] },
-	{ languageOptions: { globals: globals.browser } },
+export default defineConfig([
+	globalIgnores(['node_modules/**']),
 
-	pluginJs.configs.recommended,
-	...tseslint.configs.recommended,
+	{
+		files: ['**/*.{js,mjs,cjs,ts}'],
+		languageOptions: {
+			globals: {
+				...globals.browser,
+				...globals.node
+			}
+		},
+		extends: [
+			pluginJs.configs.recommended,
+			...tseslint.configs.recommended
+		]
+	},
 
 	{
 		plugins: { '@stylistic': stylistic },
@@ -43,4 +53,4 @@ export default [
 			'@stylistic/semi': ['error', 'always']
 		}
 	}
-];
+]);
