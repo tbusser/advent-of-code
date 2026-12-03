@@ -2,6 +2,7 @@ import globals from 'globals';
 import pluginJs from '@eslint/js';
 import tseslint from 'typescript-eslint';
 import stylistic from '@stylistic/eslint-plugin';
+import unusedImportsPlugin from 'eslint-plugin-unused-imports';
 import { defineConfig, globalIgnores } from 'eslint/config';
 
 /* ========================================================================== */
@@ -24,7 +25,7 @@ export default defineConfig([
 	},
 
 	{
-		plugins: { '@stylistic': stylistic },
+		plugins: { '@stylistic': stylistic, 'unused-imports': unusedImportsPlugin },
 		rules: {
 			// This rule enforces at least one newline at the end of
 			// non-empty files.
@@ -50,7 +51,9 @@ export default defineConfig([
 			'@stylistic/quotes': ['error', 'single'],
 
 			// This rule enforces consistent use of semicolons.
-			'@stylistic/semi': ['error', 'always']
+			'@stylistic/semi': ['error', 'always'],
+
+			'unused-imports/no-unused-imports': 'error'
 		}
 	}
 ]);
