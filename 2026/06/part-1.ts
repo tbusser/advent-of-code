@@ -1,40 +1,10 @@
-import { type Input, parseInput } from './helpers/parse-input.js';
-
-import { Graph } from '@helpers/graph.js';
+import { type LightGraph, parseInput } from './helpers/parse-input.js';
 
 /* ========================================================================== */
-
-type LightGraph = Graph<number>;
-
-type GraphWithMetadata = {
-	cornerNodes: number[];
-	graph: LightGraph;
-	stepsToDiagonal: number;
-};
 
 type StackItem = { node: number, steps: number };
 
 /* ========================================================================== */
-
-function constructGraphWithMetadata(instructions: Input[]): GraphWithMetadata {
-	const graph = new Graph<number>('undirected');
-
-	for (const instruction of instructions) {
-		for (let index: number = 1; index < instruction.length; index++) {
-			graph.addEdge(instruction[0], instruction[index], 0);
-		}
-	}
-
-	const cornerNodes = graph.nodes.filter(node => (graph.getAdjacentNodes(node)?.size ?? 0) === 2);
-	const size = Math.sqrt(graph.nodes.length);
-	const stepsToDiagonal = 2 * (size - 1) / 2;
-
-	return {
-		cornerNodes,
-		graph,
-		stepsToDiagonal
-	};
-}
 
 function findNodesOnDiagonalLine(cornerNode: number, graph: LightGraph, stepsToDiagonal: number): Set<number> {
 	const visited = new Set<number>([cornerNode]);
@@ -62,24 +32,18 @@ function findNodesOnDiagonalLine(cornerNode: number, graph: LightGraph, stepsToD
 /* -------------------------------------------------------------------------- */
 
 function solver(input: string): number {
-	const { cornerNodes, graph, stepsToDiagonal } = constructGraphWithMetadata(parseInput(input));
+	const { cornerNodes, graph, stepsToDiagonal } = parseInput(input);
 	const [firstCornerNode, ...otherCornersNodes] = cornerNodes;
 
 	const firstDiagonal: Set<number> = findNodesOnDiagonalLine(firstCornerNode, graph, stepsToDiagonal);
-	for (const cornerNode of otherCornersNodes) {
-		const diagonal = findNodesOnDiagonalLine(cornerNode, graph, stepsToDiagonal);
+	const adjacentCorner: number = firstDiagonal.has(otherCornersNodes[0])
+		? otherCornersNodes[0]
+		: otherCornersNodes[1];
+	const perpendicularDiagonal: Set<number> = findNodesOnDiagonalLine(adjacentCorner, graph, stepsToDiagonal);
 
-		// The intersection is unchanged for the diagonally opposite corner;
-		// for an adjacent corner, it contains only the center node.
-		const intersection = firstDiagonal.intersection(diagonal);
-		if (intersection.size === 1) {
-			const [center] = intersection;
+	const [center] = firstDiagonal.intersection(perpendicularDiagonal);
 
-			return center;
-		}
-	}
-
-	return -1;
+	return center;
 }
 
 /* ========================================================================== */
