@@ -1,5 +1,5 @@
-type AdjacencyList = Map<string, WeightMap>;
-export type WeightMap = Map<string, number>;
+type AdjacencyList<K> = Map<K, WeightMap<K>>;
+export type WeightMap<K> = Map<K, number>;
 
 /* ========================================================================== */
 
@@ -8,44 +8,44 @@ type GraphType = 'directed' | 'undirected';
 /* ========================================================================== */
 
 
-export class Graph {
+export class Graph<NodeType = string> {
 	constructor(public readonly graphType: GraphType) {
 		// Intentionally left empty.
 	}
 
 	/* ---------------------------------------------------------------------- */
 
-	private adjacencyList: AdjacencyList = new Map();
+	private adjacencyList: AdjacencyList<NodeType> = new Map();
 
-	public get nodes(): string[] {
+	public get nodes(): NodeType[] {
 		return [...this.adjacencyList.keys()];
 	}
 
 	/* ---------------------------------------------------------------------- */
 
-	private createPath(source: string, destination: string, distance: number) {
+	private createPath(source: NodeType, destination: NodeType, distance: number) {
 		if (!this.adjacencyList.has(source)) {
 			this.addNode(source);
 		}
 
 		const destinations = this.adjacencyList.get(source);
-		destinations.set(destination, distance);
+		destinations!.set(destination, distance);
 	}
 
 	/* ---------------------------------------------------------------------- */
 
-	public addEdge(source: string, destination: string, distance: number) {
+	public addEdge(source: NodeType, destination: NodeType, distance: number) {
 		this.createPath(source, destination, distance);
 		if (this.graphType === 'undirected') {
 			this.createPath(destination, source, distance);
 		}
 	}
 
-	public addNode(id: string) {
+	public addNode(id: NodeType) {
 		this.adjacencyList.set(id, new Map());
 	}
 
-	public getAdjacentNodes(location: string): WeightMap {
+	public getAdjacentNodes(location: NodeType): WeightMap<NodeType> | undefined {
 		return this.adjacencyList.get(location);
 	}
 
